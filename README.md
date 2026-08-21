@@ -1,16 +1,28 @@
-# React + Vite
+import React from "react";
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+export default function VideoGrid({ videos }) {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+      {videos.map((video) => (
+        <div key={video.id} className="group cursor-pointer">
+          <div className="aspect-video rounded-lg overflow-hidden bg-gray-900 mb-3">
+            <img
+              src={video.thumbnail}
+              alt={video.title}
+              className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+            />
+          </div>
+          <h3 className="text-sm font-semibold text-white line-clamp-2 leading-snug group-hover:text-blue-400 transition">
+            {video.title}
+          </h3>
+          <div className="text-[11px] text-gray-400 flex items-center gap-2 mt-1">
+            <span>{video.views}</span>
+            <span>•</span>
+            <span>{video.time}</span>
+          </div>
+          <p className="text-[11px] text-gray-500 mt-0.5">{video.author}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
