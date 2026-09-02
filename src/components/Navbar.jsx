@@ -1,15 +1,15 @@
 import React from "react";
-import { Search, Bell, User } from "lucide-react";
+import { Search, Bell, User, Music2 } from "lucide-react";
 
 export default function Navbar() {
   return (
     <nav className="h-16 border-b border-gray-800 bg-[#121418] px-6 flex items-center justify-between text-white">
       {/* Brand Logo & Title */}
       <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center font-black text-xs tracking-tighter">
-          PLAY
+        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 via-blue-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+          <Music2 className="w-4 h-4" strokeWidth={2.5} />
         </div>
-        <span className="font-semibold text-sm tracking-wide">Video Dashboard</span>
+        <span className="font-serif font-semibold text-base tracking-wide">Music Ki Duniya</span>
       </div>
 
       {/* Search Bar */}

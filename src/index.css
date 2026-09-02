@@ -6,4 +6,56 @@
     color: #e5e7eb;
     font-family: ui-sans-serif, system-ui, sans-serif;
   }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  img,
+  video,
+  iframe {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  header {
+    flex-wrap: wrap;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  header nav {
+    display: flex;
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+
+  header nav button {
+    flex: 0 0 auto;
+  }
+
+  .fixed.inset-0 > div {
+    max-height: 96vh;
+  }
+}
+
+.theme-root .bg-blue-600,
+.theme-root .bg-sky-500,
+.theme-root .bg-blue-500 {
+  background-color: var(--site-primary) !important;
+}
+
+.theme-root .text-blue-500,
+.theme-root .text-blue-400,
+.theme-root .text-sky-400,
+.theme-root .text-sky-300 {
+  color: var(--site-primary) !important;
+}
+
+.theme-root .border-blue-600,
+.theme-root .focus\:border-blue-600:focus {
+  border-color: var(--site-primary) !important;
 }

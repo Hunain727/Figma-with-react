@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Music2 } from "lucide-react";
 import AdminDashboard from "./pages/AdminDashboard";
 import Settings from "./pages/Settings";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
@@ -15,11 +16,13 @@ import CropHeaderModal from "./components/modals/CropHeaderModal";
 
 import { initialVideos } from "./data";
 import { auth, onAuthStateChanged, signOut } from "./firebase";
+import { loadUploadedVideos, removeUploadedVideo, saveUploadedVideo } from "./videoStorage";
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState("dashboard");
   const [videos, setVideos] = useState(initialVideos);
   const [user, setUser] = useState(null);
+  const [theme, setTheme] = useState(() => JSON.parse(localStorage.getItem("music-ki-duniya-theme") || '{"primary":"#0ea5e9","background":"#0b0c0e"}'));
 
   // Modal States
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -37,9 +40,18 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
+  useEffect(() => {
+    localStorage.setItem("music-ki-duniya-theme", JSON.stringify(theme));
+  }, [theme]);
+
+  useEffect(() => {
+    loadUploadedVideos().then((uploadedVideos) => setVideos([...uploadedVideos, ...initialVideos])).catch(() => {});
+  }, []);
+
   // Video Actions
-  const handleUploadVideo = (newVideo) => {
+  const handleUploadVideo = async (newVideo, file) => {
     setVideos([newVideo, ...videos]);
+    try { await saveUploadedVideo(newVideo, file); } catch { /* The current upload still remains visible. */ }
   };
 
   const handleEditVideo = (updatedVideo) => {
@@ -49,7 +61,12 @@ export default function App() {
 
   const handleDeleteVideo = () => {
     setVideos(videos.filter((v) => v.id !== deletingVideoId));
+    removeUploadedVideo(deletingVideoId).catch(() => {});
     setDeletingVideoId(null);
+  };
+
+  const handleToggleLike = (id) => {
+    setVideos((current) => current.map((video) => video.id === id ? { ...video, liked: !video.liked, likes: Math.max(0, (video.likes || 0) + (video.liked ? -1 : 1)) } : video));
   };
 
   const handleOpenUpload = () => {
@@ -61,17 +78,17 @@ export default function App() {
   };
 
   return (
-    <div className="bg-[#0b0c0e] min-h-screen text-white font-sans">
+    <div className="theme-root bg-[#0b0c0e] min-h-screen text-white font-sans" style={{ "--site-primary": theme.primary, "--site-background": theme.background, backgroundColor: theme.background }}>
       {/* Top Header / Navigation */}
       <header className="flex items-center justify-between px-6 py-3 bg-[#121418] border-b border-gray-800">
         <div 
           onClick={() => setCurrentPage("dashboard")} 
-          className="flex items-center gap-2 cursor-pointer font-bold text-lg text-blue-500 tracking-wider"
+          className="flex items-center gap-2.5 cursor-pointer font-bold text-lg text-sky-400 tracking-wide"
         >
-          <div className="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white text-[10px] font-black">
-            PLAY
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/25">
+            <Music2 className="w-5 h-5" strokeWidth={2.5} />
           </div>
-          PLAY
+          <span className="font-serif text-xl tracking-wide">Music Ki Duniya</span>
         </div>
 
         {/* Page Switcher Navigation */}
@@ -120,9 +137,12 @@ export default function App() {
           onEditClick={(v) => setEditingVideo(v)}
           onDeleteClick={(id) => setDeletingVideoId(id)}
           onOpenUpload={handleOpenUpload}
+          user={user}
+          onOpenAuth={() => setIsAuthOpen(true)}
+          onToggleLike={handleToggleLike}
         />
       )}
-      {currentPage === "settings" && <Settings onOpenCropModal={() => setIsCropOpen(true)} />}
+      {currentPage === "settings" && <Settings onOpenCropModal={() => setIsCropOpen(true)} theme={theme} onThemeChange={setTheme} />}
       {currentPage === "support" && <Support />}
       {currentPage === "privacy" && <PrivacyPolicy />}
       {currentPage === "terms" && <TermsAndConditions />}
@@ -141,6 +161,7 @@ export default function App() {
         video={selectedVideo}
         isOpen={!!selectedVideo}
         onClose={() => setSelectedVideo(null)}
+        onToggleLike={handleToggleLike}
       />
 
       <EditVideoModal
